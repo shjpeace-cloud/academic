@@ -48,6 +48,7 @@
     <button class="filter-btn" data-filter="working-paper">Working Papers</button>
     <button class="filter-btn" data-filter="book">Books & Chapters</button>
     <button class="filter-btn" data-filter="book-review">Book Reviews</button>
+    <button class="filter-btn" data-filter="media">Media &amp; Talks</button>
   </div>
 
   <div id="pub-list">
@@ -414,27 +415,39 @@ function renderSection(pubs, type, activeFilter) {
 }
 
 async function init() {
-  const res = await fetch('data/publications.json', { cache: 'no-cache' });
-  const pubs = await res.json();
-
+  let pubs = null;  // loaded below; until then #pub-list keeps its static fallback
   const filters = document.querySelectorAll('.filter-btn');
   const container = document.getElementById('pub-list');
 
+  // Media & Talks is a static block outside #pub-list (generated from data/media.json):
+  // "all" shows both, "media" shows only it, any publication category hides it.
+  const media = document.getElementById('media');
+
   function render(activeFilter) {
+    const onlyMedia = activeFilter === 'media';
+    container.style.display = onlyMedia ? 'none' : '';
+    if (media) media.style.display = (onlyMedia || activeFilter === 'all') ? '' : 'none';
+    if (onlyMedia || !pubs) return;
     container.innerHTML = SECTION_ORDER
       .map(type => renderSection(pubs, type, activeFilter))
       .join('');
   }
 
-  filters.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filters.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      render(btn.dataset.filter);
-    });
-  });
+  function activate(btn) {
+    filters.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render(btn.dataset.filter);
+  }
 
-  render('all');
+  filters.forEach(btn => btn.addEventListener('click', () => activate(btn)));
+
+  const mediaBtn = document.querySelector('.filter-btn[data-filter="media"]');
+  // Switch to media-only before the fetch, so the #media anchor jump lands on the media heading.
+  if (location.hash === '#media' && mediaBtn) activate(mediaBtn);
+
+  const res = await fetch('data/publications.json', { cache: 'no-cache' });
+  pubs = await res.json();
+  render(document.querySelector('.filter-btn.active').dataset.filter);
 }
 
 init();

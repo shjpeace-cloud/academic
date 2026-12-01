@@ -693,7 +693,7 @@ pre.bibtex {
 }
 
 /* Media & Talks (bottom of publications.html, generated from data/media.json) */
-.media-section { margin-top: 3rem; }
+.media-section { margin-top: 3rem; scroll-margin-top: 5rem; } /* clear the sticky nav on #media links */
 .media-intro { color: var(--text-muted); font-size: 0.9rem; margin: -0.5rem 0 1rem; }
 .media-kind {
   display: inline-block;
