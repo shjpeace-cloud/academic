@@ -219,6 +219,11 @@ def render_media(items: list) -> str:
             line += f' <span class="media-note">{text(m["note"])}</span>'
         out.append('    <div class="pub-item">')
         out.append(f'      <span class="media-kind">{text(m["kind"])}</span> {line}')
+        if m.get("extra_url"):
+            label = text(m.get("extra_label") or "Link")
+            out.append(f'      <div class="pub-links"><a class="pub-link" '
+                       f'href="{attr(m["extra_url"])}" target="_blank" '
+                       f'rel="noopener">{label}</a></div>')
         out.append('    </div>')
     out.append('  </section>')
     out.append(MEDIA_END)
