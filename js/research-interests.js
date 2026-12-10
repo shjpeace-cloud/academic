@@ -4,73 +4,28 @@
  * picking the most recent matching item per category via keyword scoring.
  *
  * To make a new publication or project surface here, just add it to the
- * relevant JSON file — no code changes needed. Categories are fixed to four.
+ * relevant JSON file — no code changes needed. Give it "area": "<category id>"
+ * to pin its card; untagged items are placed by keyword. Categories (fixed to
+ * four) and keywords are in data/research-areas.json.
  */
 (function () {
   'use strict';
 
-  const CATEGORIES = [
-    {
-      id: 'nk-economy',
-      title: 'North Korean Economy',
-      description: 'Marketization, price formation, border-closure effects, and the evolution of economic strategy under successive Party Congresses.',
-      keywords: [
-        'marketization', 'price formation', 'border closure', 'border closures',
-        'party congress', 'five-year plan', 'regional development', '20×10', '20x10',
-        'dollarization', 'kim jong-un regime', 'positive growth', 'livelihoods',
-        'economic plan', 'market policy', 'fiscal', 'seigniorage',
-        'north korean economy', 'exchange rate', 'depreciation', 'inflation',
-        '시장화', '시장 물가', '환율', '당대회',
-        '경제계획', '경제정책', '우리식 경제관리',
-        '시장정책', '북한경제', '시장물가'
-      ]
-    },
-    {
-      id: 'foreign-relations',
-      title: 'Foreign Economic Relations: China & Russia',
-      description: 'North Korea’s trade with China (firm- and aggregate-level), the economic implications of strengthened North Korea–Russia ties amid the Russia–Ukraine war, and the structural reconfiguration of the regional economy linking Russia’s Far East, Northeast China, and the northern Korean Peninsula under deepening North Korea–China–Russia cooperation.',
-      keywords: [
-        'china', 'russia', 'russia–ukraine', 'russia-ukraine',
-        'sanctions', 'firm-level', 'processing trade', 'supply chain',
-        'north korea-china', 'north korea–china', 'cooperation with russia',
-        'trilateral', 'far east', 'northeast china', 'regional economy',
-        'logistics', 'energy cooperation', 'labor mobility',
-        '중국', '러시아', '중러북', '북중러', '미중',
-        '단둥', '가공무역', '북중', '북·중',
-        '북-중', '동북3성', '대중국 의존도',
-        '공급망', '극동', '북방경제'
-      ]
-    },
-    {
-      id: 'unification',
-      title: 'Unification & Economic Integration',
-      description: 'Inter-Korean geopolitical risk and its transmission to corporate investment, stock returns, and financial markets; the political economy of public attitudes toward unification; historical perspectives on Korean economic integration.',
-      keywords: [
-        'geopolitical', 'inter-korea', 'inter-korean', 'unification',
-        'integration', 'stock returns', 'public opinion', 'corporate investment',
-        'gprnk', 'real options',
-        'inter-korean economic cooperation', 'knowledge partnership',
-        '남북', '통일', '경협', '지정학',
-        '통일의식', '국민정체성', '반이민',
-        '남북경협'
-      ]
-    },
-    {
-      id: 'refugees',
-      title: 'North Korean Refugees',
-      description: 'Labor-market assimilation, health trajectories and chronic disease, early-life nutritional shocks, and subjective well-being among North Korean defectors resettled in South Korea.',
-      keywords: [
-        'defector', 'defectors', 'refugee', 'refugees', 'resettlement',
-        'assimilation', 'mental health', 'health status', 'happiness',
-        'financial behaviors', 'labor market participation', 'health-seeking',
-        'famine', 'early-life shock', 'early-life', 'labor market',
-        '북한이탈주민', '탈북', '신용행태',
-        '정착', '사회적 지지', '고난의 행군'
-      ]
-    }
-  ];
+  // Categories + keywords live in data/research-areas.json, shared with
+  // .claude/tools/build_publications.py (which warns when a recent publication
+  // lands in no card). Filled in on load.
+  let CATEGORIES = [];
 
+  function explicitAreas(item) {
+    if (!item.area) return null;
+    return Array.isArray(item.area) ? item.area : [item.area];
+  }
+
+  // An explicit "area" on the item (string or array of category ids) decides
+  // outright; keyword guessing is only the fallback for untagged items.
   function scoreItem(item, cat) {
+    const areas = explicitAreas(item);
+    if (areas) return areas.includes(cat.id) ? 1000 : 0;
     const text = [
       item.title || '', item.book || '', item.journal || '',
       item.note || '', (item.tags || []).join(' ')
@@ -195,10 +150,12 @@
     const projectsEl = document.getElementById('current-projects');
     if (!grid && !projectsEl) return;
 
-    const [pubs, projects] = await Promise.all([
+    const [pubs, projects, areas] = await Promise.all([
       getJson('data/publications.json'),
-      getJson('data/current-projects.json')
+      getJson('data/current-projects.json'),
+      getJson('data/research-areas.json')
     ]);
+    if (Array.isArray(areas)) CATEGORIES = areas;
 
     if (projectsEl && Array.isArray(projects) && projects.length) {
       renderProjects(projectsEl, projects);
@@ -210,7 +167,8 @@
         projects.forEach(p => items.push(Object.assign({ _ongoing: true }, p)));
       }
       if (Array.isArray(pubs)) items.push(...pubs);
-      if (items.length) renderInterests(grid, items);
+      // Without the category file, keep the static fallback cards as they are.
+      if (items.length && CATEGORIES.length) renderInterests(grid, items);
     }
   });
 })();

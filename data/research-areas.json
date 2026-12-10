@@ -1,0 +1,60 @@
+[
+  {
+    "id": "nk-economy",
+    "title": "North Korean Economy",
+    "description": "Marketization, price formation, border-closure effects, and the evolution of economic strategy under successive Party Congresses.",
+    "keywords": [
+      "marketization", "price formation", "border closure", "border closures",
+      "party congress", "five-year plan", "regional development", "20×10", "20x10",
+      "dollarization", "kim jong-un regime", "positive growth", "livelihoods",
+      "economic plan", "market policy", "fiscal", "seigniorage",
+      "north korean economy", "exchange rate", "depreciation", "inflation",
+      "시장화", "시장 물가", "환율", "당대회",
+      "경제계획", "경제정책", "우리식 경제관리",
+      "시장정책", "북한경제", "시장물가"
+    ]
+  },
+  {
+    "id": "foreign-relations",
+    "title": "Foreign Economic Relations: China & Russia",
+    "description": "North Korea’s trade with China (firm- and aggregate-level), the economic implications of strengthened North Korea–Russia ties amid the Russia–Ukraine war, and the structural reconfiguration of the regional economy linking Russia’s Far East, Northeast China, and the northern Korean Peninsula under deepening North Korea–China–Russia cooperation.",
+    "keywords": [
+      "china", "russia", "russia–ukraine", "russia-ukraine",
+      "sanctions", "firm-level", "processing trade", "supply chain",
+      "north korea-china", "north korea–china", "cooperation with russia",
+      "trilateral", "far east", "northeast china", "regional economy",
+      "logistics", "energy cooperation", "labor mobility",
+      "중국", "러시아", "중러북", "북중러", "미중",
+      "단둥", "가공무역", "북중", "북·중",
+      "북-중", "동북3성", "대중국 의존도",
+      "공급망", "극동", "북방경제"
+    ]
+  },
+  {
+    "id": "unification",
+    "title": "Unification & Economic Integration",
+    "description": "Inter-Korean geopolitical risk and its transmission to corporate investment, stock returns, and financial markets; the political economy of public attitudes toward unification; historical perspectives on Korean economic integration.",
+    "keywords": [
+      "geopolitical", "inter-korea", "inter-korean", "unification",
+      "integration", "stock returns", "public opinion", "corporate investment",
+      "gprnk", "real options",
+      "inter-korean economic cooperation", "knowledge partnership",
+      "남북", "통일", "경협", "지정학",
+      "통일의식", "국민정체성", "반이민",
+      "남북경협"
+    ]
+  },
+  {
+    "id": "refugees",
+    "title": "North Korean Refugees",
+    "description": "Labor-market assimilation, health trajectories and chronic disease, early-life nutritional shocks, and subjective well-being among North Korean defectors resettled in South Korea.",
+    "keywords": [
+      "defector", "defectors", "refugee", "refugees", "resettlement",
+      "assimilation", "mental health", "health status", "happiness",
+      "financial behaviors", "labor market participation", "health-seeking",
+      "famine", "early-life shock", "early-life", "labor market",
+      "북한이탈주민", "탈북", "신용행태",
+      "정착", "사회적 지지", "고난의 행군"
+    ]
+  }
+]

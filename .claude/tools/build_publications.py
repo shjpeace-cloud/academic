@@ -31,6 +31,7 @@ Run this after editing publications.json or media.json, before committing.
 """
 
 import argparse
+import datetime
 import html
 import json
 import re
@@ -41,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[2]
 JSON_PATH = ROOT / "data" / "publications.json"
 MEDIA_PATH = ROOT / "data" / "media.json"
 HTML_PATH = ROOT / "publications.html"
+AREAS_PATH = ROOT / "data" / "research-areas.json"
 
 BEGIN = ("    <!-- BEGIN generated from data/publications.json by "
          ".claude/tools/build_publications.py — do not edit by hand -->")
@@ -258,13 +260,65 @@ def splice(page: str, block: str) -> str:
     return page[:i] + anchor + "\n" + block + "\n  " + page[close:]
 
 
+# --- Research-card coverage -------------------------------------------------
+# research.html shows one "Latest" item per research area, chosen by
+# js/research-interests.js: an explicit "area" field decides, otherwise keywords
+# from data/research-areas.json. A publication that matches no area is dropped
+# silently -- that is how the 2026-12 Global NK commentary went missing. This
+# mirrors the JS rule so the miss is reported when the page is built.
+
+def _is_eai_korean_translation(p: dict) -> bool:
+    return p.get("type") == "commentary-kr" and p.get("journal") == "동아시아연구원"
+
+
+def _areas_of(p: dict, areas: list) -> list:
+    tagged = p.get("area")
+    if tagged:
+        return tagged if isinstance(tagged, list) else [tagged]
+    text = " ".join([p.get("title", ""), p.get("book", ""), p.get("journal", ""),
+                     p.get("note", ""), " ".join(p.get("tags", []))]).lower()
+    return [a["id"] for a in areas
+            if any(k.lower() and k.lower() in text for k in a["keywords"])]
+
+
+def area_problems(pubs: list) -> list:
+    """Messages for recent publications no research card will pick up."""
+    if not AREAS_PATH.exists():
+        return []
+    areas = json.loads(AREAS_PATH.read_text(encoding="utf-8"))
+    ids = {a["id"] for a in areas}
+    today = datetime.date.today()
+    cutoff = today.year * 12 + today.month - 3   # same 3-month window as the JS
+    out = []
+    for p in pubs:
+        tagged = p.get("area")
+        bad = [t for t in ([tagged] if isinstance(tagged, str) else tagged or [])
+               if t not in ids]
+        if bad:
+            out.append(f"id {p.get('id')}: unknown area {bad} (valid: {sorted(ids)})")
+        recent = p.get("year", 0) * 12 + (p.get("month") or 12) >= cutoff
+        if recent and not _is_eai_korean_translation(p) and not _areas_of(p, areas):
+            out.append(f"id {p.get('id')}: \"{p.get('title', '')[:60]}\" matches no "
+                       f"research card -- add \"area\": one of {sorted(ids)}")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--check", action="store_true",
                     help="exit 1 if publications.html is out of date")
+    ap.add_argument("--areas", action="store_true",
+                    help="only check research-card coverage; exit 1 on a miss")
     args = ap.parse_args()
 
     pubs = json.loads(JSON_PATH.read_text(encoding="utf-8"))
+    problems = area_problems(pubs)
+    for msg in problems:
+        print(f"warning: {msg}", file=sys.stderr)
+    if args.areas:
+        if not problems:
+            print("every recent publication reaches a research card")
+        return 1 if problems else 0
     page = HTML_PATH.read_text(encoding="utf-8")
     block = render(pubs)
     updated = splice(page, block)

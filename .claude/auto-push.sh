@@ -46,6 +46,11 @@ if [ -n "$CV_TOUCHED" ] && command -v python >/dev/null 2>&1; then
   if ! python .claude/tools/build_cv.py --check >/dev/null 2>&1; then
     CV_NOTE=" CV is stale: run 'python .claude/tools/build_cv.py --check'."
   fi
+  # A recent publication that no research card picks up disappears silently
+  # from research.html (2026-12 Global NK commentary). Same warning-only rule.
+  if ! timeout 60 python .claude/tools/build_publications.py --areas >/dev/null 2>&1; then
+    CV_NOTE="${CV_NOTE} A recent publication reaches no research card: run 'python .claude/tools/build_publications.py --areas'."
+  fi
 fi
 
 # Push.

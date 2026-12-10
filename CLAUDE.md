@@ -165,9 +165,12 @@ GPRNK 지수(Lee·Lee·Jung 2026, *Applied Economics Letters*) 공개 페이지.
   "url": "...",
   "volume": "10", "issue": "2", "pages": "1–30",
   "doi": "10.xxxx/xxxxx",
-  "kr_url": "...", "extra_url": "...", "extra_label": "..."
+  "kr_url": "...", "extra_url": "...", "extra_label": "...",
+  "area": "nk-economy"
 }
 ```
+
+`area` (2026-12-10): Research 카드 분야를 **명시**한다 — `nk-economy` / `foreign-relations` / `unification` / `refugees` (문자열 또는 배열). 있으면 키워드 추측보다 우선. 없으면 `data/research-areas.json` 키워드로 판정(기존 항목은 대부분 미표기).
 
 #### Type 목록
 
@@ -213,10 +216,16 @@ kind: `Commentary coverage` / `Talk coverage` / `Research cited` / `Interview` /
 ## `js/research-interests.js` — 자동 카드 + 우선순위 룰 ⭐
 
 **4개 카테고리 고정**: nk-economy / foreign-relations / unification / refugees. 각 카드에 "Latest" 또는 "Current project" 라벨로 1건 surface.
+카테고리 제목·설명·키워드는 **`data/research-areas.json`** (JS와 `build_publications.py`가 공유, 2026-12-10 JS에서 분리).
 
 ### Scoring
-- 항목 텍스트 = `title + book + journal + note + tags.join(' ')` lowercase
+- **`area` 필드가 있으면 그것으로 결정** (키워드 무시)
+- 없으면: 항목 텍스트 = `title + book + journal + note + tags.join(' ')` lowercase
 - 카테고리별 keyword 매칭. **6자 이상 keyword = 2점, 짧은 건 1점**
+
+### 누락 경고
+키워드 방식은 안 걸리면 조용히 빠진다(2026-12 Global NK 「The Puzzle of the North Korean Economy」가 0점 → 북한경제 카드 미반영, 국문판은 EAI 중복 제외로 같이 빠짐).
+`build_publications.py`가 매 실행 시 **최근 3개월 publication 중 어느 카드에도 안 걸리는 것 / 잘못된 area id**를 stderr 경고. `--areas`는 이 검사만 하고 문제 있으면 exit 1 — auto-push 훅이 publications.json 변경 턴에 돌려 push 메시지에 덧붙인다(push는 막지 않음).
 
 ### 3-Tier 우선순위 (사용자 2026-05-06 명시)
 
@@ -291,7 +300,7 @@ EAI(동아시아연구원)는 같은 글을 `commentary-en` (Global NK) + `comme
 
 ### 3. 새 publication 추가 시
 
-1. `data/publications.json` 최상단(또는 id 큰 쪽)에 추가 — 신규 id = max+1
+1. `data/publications.json` 최상단(또는 id 큰 쪽)에 추가 — 신규 id = max+1. **`area` 필드 필수** (EAI 한·영 페어는 둘 다)
 2. `index.html` Recent News 최상단에 `<div class="news-item">` 추가, 가장 오래된 1-2건 제거
 3. EAI 한·영 페어면 두 entry로 분리 (`commentary-en` + `commentary-kr`/journal=`동아시아연구원`)
 4. type이 신규(예: `commentary-kr` 신설)면 `publications.html` SECTION_LABELS / SECTION_ORDER / filter button 등록
