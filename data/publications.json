@@ -1,5 +1,27 @@
 [
   {
+    "id": 57,
+    "type": "commentary-en",
+    "year": 2026,
+    "month": 12,
+    "authors": "Jung, Seungho",
+    "title": "The Puzzle of the North Korean Economy: Economic Growth and the Sharp Depreciation of the Won",
+    "note": "[Commentary]",
+    "journal": "Global NK",
+    "url": "https://www.globalnk.org/publication/view.php?cd=COM000258&no=5842&ctype=1"
+  },
+  {
+    "id": 58,
+    "type": "commentary-kr",
+    "year": 2026,
+    "month": 12,
+    "authors": "정승호",
+    "title": "북한경제의 퍼즐: 경제성장과 원화가치 급락",
+    "note": "[논평]",
+    "journal": "동아시아연구원",
+    "url": "https://www.eai.or.kr/press/press_01_view.php?no=13684"
+  },
+  {
     "id": 56,
     "type": "journal-en",
     "year": 2026,
