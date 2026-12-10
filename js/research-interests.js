@@ -19,6 +19,7 @@
         'party congress', 'five-year plan', 'regional development', '20×10', '20x10',
         'dollarization', 'kim jong-un regime', 'positive growth', 'livelihoods',
         'economic plan', 'market policy', 'fiscal', 'seigniorage',
+        'north korean economy', 'exchange rate', 'depreciation', 'inflation',
         '시장화', '시장 물가', '환율', '당대회',
         '경제계획', '경제정책', '우리식 경제관리',
         '시장정책', '북한경제', '시장물가'
